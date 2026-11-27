@@ -1,0 +1,101 @@
+{% extends 'employees/base.html' %}
+{% block title %}Employee Directory{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">PEOPLE OPERATIONS</p><h1>Employee directory</h1><p class="subtitle">Browse and manage your company team.</p></div>
+    <a class="button button-primary" href="{% url 'employee_create' %}">＋ Add employee</a>
+</section>
+<form class="filter-bar" method="get">
+    <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Search name or email" aria-label="Search name or email">
+    </label>
+    <select name="department" aria-label="Filter by department">
+        <option value="">All departments</option>
+        {% for department in departments %}
+            <option value="{{ department.id }}" {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="status" aria-label="Filter by active status">
+        <option value="">All statuses</option>
+        <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+    <button class="button button-dark" type="submit">Filter</button>
+    {% if query or selected_department or selected_status %}
+        <a class="button button-light" href="{% url 'employee_list' %}">Clear</a>
+    {% endif %}
+</form>
+<section class="card directory-card">
+    <div class="table-scroll"><table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Job title</th>
+                <th>Joining date</th>
+                <th>Status</th>
+                <th class="actions-heading">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for emp in page_obj %}
+            <tr>
+                <td>
+                    <div class="person-cell">
+                        <span class="avatar">{{ emp.first_name|first|upper }}{{ emp.last_name|first|upper }}</span>
+                        <span class="person-text">
+                            <a class="person-name" href="{% url 'employee_detail' emp.pk %}">{{ emp.full_name }}</a>
+                            <span class="person-email">{{ emp.email }}</span>
+                        </span>
+                    </div>
+                </td>
+                <td>
+                    <span class="department-pill">{{ emp.get_department_display }}</span>
+                </td>
+                <td>{{ emp.role }}</td>
+                <td>{{ emp.joining_date|date:"M j, Y" }}</td>
+                <td>
+                    {% if emp.is_active %}
+                        <span class="status status-active">Active</span>
+                    {% else %}
+                        <span class="status status-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a href="{% url 'employee_detail' emp.pk %}">View</a>
+                        <a href="{% url 'employee_update' emp.pk %}">Edit</a>
+                        <a class="delete-link" href="{% url 'employee_delete' emp.pk %}">Delete</a>
+                    </div></td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state">
+                        <strong>No employees found</strong>
+                        <span>Try another search or add a new employee.</span>
+                        <a class="button button-primary" href="{% url 'employee_create' %}">Add employee</a>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+    {% if page_obj.paginator.count %}
+        <footer class="table-footer">
+            <span>Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} employees</span>
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ query|urlencode }}&department={{ selected_department }}&status={{ selected_status }}&page={{ page_obj.previous_page_number }}">← Previous</a>
+                {% endif %}
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?q={{ query|urlencode }}&department={{ selected_department }}&status={{ selected_status }}&page={{ page_obj.next_page_number }}">Next →</a>
+                {% endif %}
+            </div>
+        </footer>
+    {% endif %}
+</section>
+{% endblock %}

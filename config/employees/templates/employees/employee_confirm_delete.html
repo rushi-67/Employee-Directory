@@ -1,0 +1,14 @@
+{% extends "employees/base.html" %}
+{% block title %}Delete {{ employee }}{% endblock %}
+{% block content %}
+<section class="card confirm-card">
+    <p class="eyebrow">DELETE RECORD</p>
+    <h1>Delete {{ employee.full_name }}?</h1>
+    <p class="subtitle">This will permanently remove {{ employee.email }} from the employee directory.</p>
+    <form class="form-actions" method="post">
+        {% csrf_token %}
+        <a class="button button-light" href="{% url 'employee_detail' employee.pk %}">Cancel</a>
+        <button class="button button-danger" type="submit">Yes, delete employee</button>
+    </form>
+</section>
+{% endblock %}

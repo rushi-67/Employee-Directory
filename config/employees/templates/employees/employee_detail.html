@@ -1,0 +1,57 @@
+{% extends "employees/base.html" %}
+{% block title %}{{ employee }} · Employee{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">EMPLOYEE PROFILE</p>
+        <h1>{{ employee.full_name }}</h1>
+        <p class="subtitle">{{ employee.role }} · {{ employee.get_department_display }}</p>
+    </div>
+    <div class="heading-actions">
+        <a class="button button-light" href="{% url 'employee_update' employee.pk %}">Edit details</a>
+        <a class="button button-danger" href="{% url 'employee_delete' employee.pk %}">Delete</a>
+    </div></section>
+<section class="card details-card">
+    <div class="detail-item">
+        <span>Email</span>
+        <strong>{{ employee.email }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Phone</span>
+        <strong>{{ employee.phone|default:"Not provided" }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Department</span>
+        <strong>{{ employee.get_department_display }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Job title</span>
+        <strong>{{ employee.role }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Joining date</span>
+        <strong>{{ employee.joining_date|date:"F j, Y" }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Salary</span>
+        <strong>{{ employee.salary }}</strong>
+    </div>
+    <div class="detail-item">
+        <span>Status</span>
+        <strong>
+            {% if employee.is_active %}
+                <span class="status status-active">Active</span>
+            {% else %}
+                <span class="status status-inactive">Inactive</span>
+            {% endif %}
+        </strong>
+    </div>
+</section>
+<form class="status-form" method="post" action="{% url 'employee_toggle_active' employee.pk %}">
+    {% csrf_token %}
+    <button class="button button-dark" type="submit">
+        {% if employee.is_active %}Deactivate employee{% else %}Activate employee{% endif %}
+    </button>
+    <a class="button button-light" href="{% url 'employee_list' %}">Back to directory</a>
+</form>
+{% endblock %}

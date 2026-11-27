@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Employee Directory{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'employee_list' %}">
+            <span class="brand-mark">P</span> 
+            PeopleHub
+        </a>
+        <nav class="top-nav">
+            <a href="{% url 'employee_list' %}">Directory</a>
+            <a class="button button-primary" href="{% url 'employee_create' %}">Add employee</a>
+        </nav>
+    </header>
+    <main class="container">
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
